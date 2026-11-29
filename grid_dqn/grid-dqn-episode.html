@@ -1,0 +1,133 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<div id="dqn-grid-episode" lang="zh-CN">
+  <h2>网格中的一次 DQN 训练</h2>
+  <div class="dqn-control">
+    <label class="form-label" for="dqn-step">训练步数 <output id="dqn-count" for="dqn-step"></output></label>
+    <input id="dqn-step" class="form-range" type="range" min="1" step="1" aria-label="选择训练步数">
+  </div>
+  <div class="dqn-content">
+    <svg class="dqn-map" viewBox="0 0 270 270" role="img" aria-labelledby="dqn-map-title">
+      <title id="dqn-map-title">3×3 方格中的移动轨迹</title>
+      <defs>
+        <marker id="dqn-walk-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10Z" class="walk-fill"/></marker>
+        <marker id="dqn-learn-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10Z" class="learn-fill"/></marker>
+      </defs>
+      <g class="dqn-gridlines" fill="none" stroke-width="1.5"><path d="M36 26H240 M36 94H240 M36 162H240 M36 230H240 M36 26V230 M104 26V230 M172 26V230 M240 26V230"/></g>
+      <g class="dqn-label" text-anchor="middle">
+        <text x="36" y="254">0</text><text x="104" y="254">1</text><text x="172" y="254">2</text><text x="240" y="254">3</text>
+        <text x="17" y="235">0</text><text x="17" y="167">1</text><text x="17" y="99">2</text><text x="17" y="31">3</text>
+        <text x="256" y="254">x</text><text x="17" y="14">y</text>
+      </g>
+      <polyline id="dqn-trail" class="dqn-trail" stroke-width="4" stroke-linejoin="round" fill="none"/>
+      <rect x="234" y="20" width="12" height="12" class="dqn-goal"/>
+      <circle cx="36" cy="230" r="5" class="dqn-origin"/>
+      <line id="dqn-walk" class="walk-line" stroke-width="4" marker-end="url(#dqn-walk-arrow)"/>
+      <line id="dqn-learn" class="learn-line" stroke-width="3" stroke-dasharray="5 3" marker-end="url(#dqn-learn-arrow)"/>
+      <circle id="dqn-bot" r="4" class="walk-fill"/>
+    </svg>
+    <div class="dqn-details" aria-live="polite">
+      <div><h3><span class="walk-key" aria-hidden="true"></span>环境中的移动</h3>
+        <p id="dqn-action"></p><p class="dqn-sub" id="dqn-reward"></p></div>
+      <div><h3><span class="learn-key" aria-hidden="true"></span>随机抽中的经验</h3>
+        <p id="dqn-sample"></p><p class="dqn-sub" id="dqn-target"></p></div>
+      <div id="dqn-estimates"><h3 id="dqn-state"></h3><p id="dqn-scores"></p></div>
+      <div><h3>抽中动作的 Q 值</h3><p id="dqn-delta"></p></div>
+    </div>
+  </div>
+  <p id="dqn-summary" class="dqn-sub"></p>
+</div>
+<style>
+  #dqn-grid-episode {color-scheme:light dark;color:var(--foreground,CanvasText);font-family:Inter,system-ui,sans-serif;max-width:48rem;margin-inline:auto;display:grid;gap:1em;font-variant-numeric:tabular-nums;--walk:var(--viz-series-1,light-dark(#126b66,#70d8cc));--learn:var(--viz-series-2,light-dark(#aa4b10,#ffaf78));}
+  #dqn-grid-episode h2,#dqn-grid-episode h3,#dqn-grid-episode p {margin:0}
+  #dqn-grid-episode h2,#dqn-grid-episode h3 {font-weight:500}
+  #dqn-grid-episode .dqn-control {display:grid;gap:.25em}
+  #dqn-grid-episode .dqn-content {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1em;align-items:center}
+  #dqn-grid-episode .dqn-map {width:100%;min-width:0;max-width:22em;justify-self:center}
+  #dqn-grid-episode .dqn-details {display:grid;gap:1em}
+  #dqn-grid-episode .dqn-details h3 {margin-bottom:.25em}
+  #dqn-grid-episode .dqn-sub {color:var(--muted-foreground,GrayText)}
+  #dqn-grid-episode .dqn-gridlines {stroke:var(--border,light-dark(#bfc6c4,#57615f))}
+  #dqn-grid-episode .dqn-trail {stroke:var(--muted-foreground,GrayText);opacity:.55}
+  #dqn-grid-episode .dqn-label,#dqn-grid-episode .dqn-origin {fill:currentColor}
+  #dqn-grid-episode .dqn-goal {stroke:currentColor;fill:none;stroke-width:2}
+  #dqn-grid-episode .walk-line {stroke:var(--walk)}
+  #dqn-grid-episode .learn-line {stroke:var(--learn)}
+  #dqn-grid-episode .walk-fill {fill:var(--walk)}
+  #dqn-grid-episode .learn-fill {fill:var(--learn)}
+  #dqn-grid-episode .walk-key,#dqn-grid-episode .learn-key {display:inline-block;width:1.25em;vertical-align:middle;margin-inline-end:.4em;border-top:3px solid var(--walk)}
+  #dqn-grid-episode .learn-key {border-top:3px dashed var(--learn)}
+  @media (max-width:520px) {#dqn-grid-episode .dqn-content {grid-template-columns:1fr}#dqn-grid-episode .dqn-details {gap:.65em}}
+</style>
+<script>
+(() => {
+  const data = {"seed": 251, "learning_rate": 0.01, "gamma": 0.9, "actions": ["右", "上", "左", "下"], "open_at": 3, "frames": [{"s": [0, 0], "a": "上", "n": [0, 1], "r": -1, "explore": true, "sample": 1, "next_best": -0.013238892714205457, "next_scores": [-0.013238892714205457, -0.03054161401791827, 0.09074262164209862, -0.014544097066792362], "next_legal": [0, 1, 3], "best_action": 0, "target": -1.0119150034427848, "before": -0.012383731831849395, "after": -0.02609968491111095, "loss": 0.4995313814640868, "sync": false}, {"s": [0, 1], "a": "右", "n": [1, 1], "r": -1, "explore": false, "sample": 2, "next_best": 0.1376667845077769, "next_scores": [-0.03360674209968894, -0.049548099299483915, 0.1376667845077769, -0.011337704860346937], "next_legal": [0, 1, 2, 3], "best_action": 2, "target": -0.8760998939430008, "before": -0.013810444004037366, "after": -0.025101642094040005, "loss": 0.37177154773802, "sync": false}, {"s": [1, 1], "a": "上", "n": [1, 2], "r": -1, "explore": true, "sample": 3, "next_best": 0.12409017235749605, "next_scores": [-0.07695341985880406, -0.06233164190787929, 0.12409017235749605, -0.010681293820493674], "next_legal": [0, 1, 2, 3], "best_action": 2, "target": -0.8883188448782535, "before": -0.0626034703422279, "after": -0.07300894715983355, "loss": 0.3409029398725845, "sync": false}, {"s": [1, 2], "a": "下", "n": [1, 1], "r": -1, "explore": true, "sample": 2, "next_best": 0.1376667845077769, "next_scores": [-0.03360674209968894, -0.049548099299483915, 0.1376667845077769, -0.011337704860346937], "next_legal": [0, 1, 2, 3], "best_action": 2, "target": -0.8760998939430008, "before": -0.02619115136020688, "after": -0.037328341659300074, "loss": 0.3611724353593329, "sync": true}, {"s": [1, 1], "a": "上", "n": [1, 2], "r": -1, "explore": true, "sample": 2, "next_best": 0.1381037894192507, "next_scores": [-0.05721477209435273, -0.07413440377315547, 0.1381037894192507, -0.013495494534086985], "next_legal": [0, 1, 2, 3], "best_action": 2, "target": -0.8757065895226743, "before": -0.037328341659300074, "after": -0.048320396087081136, "loss": 0.3514390432452307, "sync": false}, {"s": [1, 2], "a": "左", "n": [0, 2], "r": -1, "explore": false, "sample": 3, "next_best": 0.12476867211930735, "next_scores": [-0.10141399381351897, -0.08676789293915074, 0.12476867211930735, -0.012473888995495126], "next_legal": [0, 1, 2, 3], "best_action": 2, "target": -0.8877081950926233, "before": -0.07524624609033287, "after": -0.08551913221333338, "loss": 0.33004720928830017, "sync": false}, {"s": [0, 2], "a": "下", "n": [0, 1], "r": -1, "explore": true, "sample": 3, "next_best": 0.12476867211930735, "next_scores": [-0.10141399381351897, -0.08676789293915074, 0.12476867211930735, -0.012473888995495126], "next_legal": [0, 1, 2, 3], "best_action": 2, "target": -0.8877081950926233, "before": -0.08551913221333338, "after": -0.09568056886556955, "loss": 0.32175364630157666, "sync": false}, {"s": [0, 1], "a": "右", "n": [1, 1], "r": -1, "explore": true, "sample": 8, "next_best": 0.1381037894192507, "next_scores": [-0.05721477209435273, -0.07413440377315547, 0.1381037894192507, -0.013495494534086985], "next_legal": [0, 1, 2, 3], "best_action": 2, "target": -0.8757065895226743, "before": -0.0504691764654098, "after": -0.061302924538951836, "loss": 0.3405083939547231, "sync": true}, {"s": [1, 1], "a": "左", "n": [0, 1], "r": -1, "explore": false, "sample": 8, "next_best": 0.13859970436211827, "next_scores": [-0.08025327043733213, -0.09678524160921112, 0.13859970436211827, -0.015616084512199578], "next_legal": [0, 1, 2, 3], "best_action": 2, "target": -0.8752602660740936, "before": -0.061302924538951836, "after": -0.07199639698190756, "loss": 0.3312632769194777, "sync": false}, {"s": [0, 1], "a": "右", "n": [1, 1], "r": -1, "explore": true, "sample": 5, "next_best": 0.1255415772229799, "next_scores": [-0.1254167332113014, -0.10946140126743494, 0.1255415772229799, -0.014287562519142476], "next_legal": [0, 1, 2, 3], "best_action": 2, "target": -0.8870125804993181, "before": -0.09787676671816775, "after": -0.10790928632710398, "loss": 0.31136766629601925, "sync": false}, {"s": [1, 1], "a": "上", "n": [1, 2], "r": -1, "explore": true, "sample": 1, "next_best": -0.01620485204567596, "next_scores": [-0.061302924538951836, -0.07389090863206935, 0.09028202621340026, -0.01620485204567596], "next_legal": [0, 1, 3], "best_action": 3, "target": -1.0145843668411083, "before": -0.06720156437624775, "after": -0.08023727000237511, "loss": 0.44876708720308645, "sync": false}, {"s": [1, 2], "a": "上", "n": [1, 3], "r": -1, "explore": true, "sample": 12, "next_best": 0.10762506031277942, "next_scores": [-0.15135937437464525, -0.12958181202628954, 0.10762506031277942, -0.033331048284382145], "next_legal": [0, 2, 3], "best_action": 2, "target": -0.9031374457184985, "before": -0.13174008992160754, "after": -0.1417645258292421, "loss": 0.2975269402652176, "sync": true}, {"s": [1, 3], "a": "下", "n": [1, 2], "r": -1, "explore": true, "sample": 2, "next_best": 0.1395531049730921, "next_scores": [-0.09377533874316468, -0.1290564149654422, 0.1395531049730921, -0.018178893504282576], "next_legal": [0, 1, 2, 3], "best_action": 2, "target": -0.8744022055242171, "before": -0.07477363643305202, "after": -0.08530265765960712, "loss": 0.3197029242533921, "sync": false}, {"s": [1, 2], "a": "上", "n": [1, 3], "r": -1, "explore": true, "sample": 13, "next_best": 0.1268068167272541, "next_scores": [-0.13981064835822954, -0.1417645258292421, 0.1268068167272541, -0.01658598102475642], "next_legal": [0, 1, 2, 3], "best_action": 2, "target": -0.8858738649454713, "before": -0.036922174540751494, "after": -0.047211928783615534, "loss": 0.36035948632051557, "sync": false}, {"s": [1, 3], "a": "右", "n": [2, 3], "r": -1, "explore": true, "sample": 10, "next_best": 0.1395531049730921, "next_scores": [-0.09377533874316468, -0.1290564149654422, 0.1395531049730921, -0.018178893504282576], "next_legal": [0, 1, 2, 3], "best_action": 2, "target": -0.8744022055242171, "before": -0.08580309327996688, "after": -0.09619685794764862, "loss": 0.3109442799162097, "sync": false}, {"s": [2, 3], "a": "右", "n": [3, 3], "r": 9, "explore": true, "sample": 9, "next_best": -0.01828291902006603, "next_scores": [-0.07477363643305202, -0.10482013926201945, 0.09146865424053954, -0.01828291902006603], "next_legal": [0, 1, 3], "best_action": 3, "target": -1.0164546271180595, "before": 0.13925788139580586, "after": 0.1223120984511418, "loss": 0.6678357011677056, "sync": true}]};
+  const root = document.getElementById("dqn-grid-episode");
+  const el = id => root.querySelector("#dqn-" + id);
+  const frames = data.frames;
+  const slider = el("step");
+  slider.max = frames.length;
+  const pos = p => [36 + 68 * p[0], 230 - 68 * p[1]];
+  const xy = p => "(" + p.join(",") + ")";
+  const fixed = x => x.toFixed(4);
+  const signed = x => (x > 0 ? "+" : "") + x;
+  function drawArrow(line, from, to, offset) {
+    const [x, y] = pos(from);
+    const [tx, ty] = pos(to);
+    const dx = (tx - x) / 68, dy = (ty - y) / 68;
+    line.setAttribute("x1", x + dx * 8 - dy * offset);
+    line.setAttribute("y1", y + dy * 8 + dx * offset);
+    line.setAttribute("x2", tx - dx * 9 - dy * offset);
+    line.setAttribute("y2", ty - dy * 9 + dx * offset);
+  }
+  function render(step) {
+    const f = frames[step-1];
+    const sample = frames[f.sample-1];
+    slider.value = step;
+    el("count").textContent = step + " / " + frames.length;
+    const path = [frames[0].s, ...frames.slice(0,step).map(row => row.n)];
+    el("trail").setAttribute("points", path.map(p => pos(p).join(",")).join(" "));
+    drawArrow(el("walk"), f.s, f.n, 0);
+    drawArrow(el("learn"), sample.s, sample.n, 5);
+    const [cx, cy] = pos(f.n);
+    el("bot").setAttribute("cx", cx);
+    el("bot").setAttribute("cy", cy);
+    const describe = row => xy(row.s) + " " + row.a + " → " + xy(row.n);
+    el("action").textContent = describe(f);
+    el("reward").textContent = (f.explore ? "随机探索" : "按 Q 值选动作") + " · 即时奖励 " + signed(f.r);
+    el("sample").textContent = "第 " + f.sample + " 条 · " + describe(sample);
+    el("estimates").hidden = f.next_scores === null;
+    if (f.next_scores !== null) {
+      el("state").textContent = "目标网络在 " + xy(sample.n) + " 的估值";
+      el("scores").replaceChildren(...f.next_scores.map((value, i) => {
+        const best = i === f.best_action;
+        const item = document.createElement(best ? "strong" : "span");
+        const status = best ? "（最高）" : f.next_legal.includes(i) ? "" : "（越界）";
+        item.textContent = data.actions[i] + " " + value.toFixed(4) + status + "　";
+        return item;
+      }));
+    }
+    el("target").textContent = f.next_best === null ? "到达终点 · 目标值 " + sample.r :
+      "训练目标 " + sample.r + " + " + data.gamma + " × (" + fixed(f.next_best) + ") ≈ " + fixed(f.target);
+    el("delta").textContent = fixed(f.before) + " → " + fixed(f.after);
+    const total = frames.slice(0,step).reduce((sum,row) => sum + row.r, 0);
+    el("summary").textContent = "学习率 " + data.learning_rate + " · 种子 " + data.seed + " · 池中 " + step + " 条 · 累计奖励 " + signed(total)
+      + (f.sync ? " · 本步已同步目标网络" : "")
+      + (f.r === 9 ? " · 已到出口" : step === frames.length ? " · 达到步数上限" : "");
+    el("map-title").textContent = "第 " + step + " 步，实线移动 " + describe(f) + "，虚线回放 " + describe(sample);
+  }
+  function restored(state) {
+    const value = state?.modelContent?.seed === data.seed ? state.modelContent.step : null;
+    return Number.isInteger(value) && value >= 1 && value <= frames.length ? value : data.open_at;
+  }
+  render(restored(window.openai?.widgetState));
+  slider.addEventListener("input", () => render(Number(slider.value)));
+  slider.addEventListener("change", () => {
+    window.openai?.setWidgetState?.({modelContent:{seed:data.seed,step:Number(slider.value)}, privateContent:null})?.catch(() => {});
+  });
+  window.addEventListener("openai:set_globals", event => {
+    if (event.detail?.globals?.widgetState) render(restored(event.detail.globals.widgetState));
+  });
+})();
+</script>
