@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>逐位置回放因果注意力</title>
+  <style>
+    :root { color-scheme: light; --ink: #1a302e; --sub: #4c625d; --line: #cfdbd5; --teal: #126855; --pale: #e6f3ec; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f6f7f2; color: var(--ink); font: 16px/1.55 "Inter","PingFang SC","Microsoft YaHei",sans-serif; }
+    main { width: min(100%, 860px); margin: auto; padding: 36px clamp(12px, 4vw, 34px) 44px; }
+    h1 { margin: 0; font-size: clamp(1.65rem, 4.5vw, 2.35rem); line-height: 1.25; }
+    h2 { font-size: 1.06rem; margin: 0 0 10px; }
+    p { margin: 6px 0; }
+    .intro, .hint { color: var(--sub); }
+    .intro { margin: 8px 0 24px; }
+    .panel { margin-top: 15px; padding: clamp(12px, 3.2vw, 22px); background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+    fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+    legend { font-weight: 700; margin-bottom: 7px; padding: 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 14px 36px; align-items: flex-start; }
+    .controls label { display: inline-flex; align-items: center; min-height: 36px; margin-right: 9px; gap: 4px; cursor: pointer; }
+    input { accent-color: var(--teal); }
+    #positions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 7px 0 9px; }
+    #positions button { font: inherit; border-radius: 8px; border: 1px solid var(--line); color: var(--ink); background: #fafbf7; cursor: pointer; padding: 4px; }
+    #positions button[aria-pressed="true"] { background: var(--teal); color: #fff; border-color: var(--teal); }
+    #positions button small, #positions button strong { display: block; }
+    #positions button strong { font-size: 1.35rem; }
+    #positions button small { font-size: .75rem; }
+    :focus-visible { outline: 3px solid #d47c22; outline-offset: 2px; }
+    .math, td, .scores strong { font-variant-numeric: tabular-nums; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: .96rem; }
+    th, td { padding: 7px 5px; border-bottom: 1px solid var(--line); }
+    th { font-size: .84rem; color: var(--sub); }
+    th:first-child, td:first-child { padding-left: 0; }
+    tr[aria-disabled="true"] { color: #596662; background: #f6f7f5; }
+    .bar { display: block; height: 5px; border-radius: 2px; background: #e6eae5; }
+    .bar i { display: block; height: 100%; border-radius: inherit; background: #31856c; }
+    .hint { font-size: .875rem; }
+    .output { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 9px 12px; margin: 13px 0 8px; background: var(--pale); border-radius: 5px; }
+    .output strong { color: var(--teal); font-size: 1.1rem; }
+    .scores { display: grid; grid-template-columns: repeat(5, 1fr); text-align: center; gap: 3px; margin: 9px 0; }
+    .scores span { padding: 4px 0; background: #f4f6f3; border-radius: 4px; }
+    .scores small, .scores strong { display: block; }
+    a { color: var(--teal); }
+    @media (max-width: 480px) {
+      main { padding-top: 20px; }
+      table { font-size: .8rem; }
+      th { font-size: .73rem; }
+      th, td { padding: 6px 2px; }
+      .scores strong { font-size: .78rem; }
+      .panel { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>逐位置回放因果注意力</h1>
+  <p class="intro">先选一个字作查询，再替换末字。观察哪些位置会参与加权，以及预测分数有没有改变。</p>
+  <noscript>请启用 JavaScript，或运行本周的 lab.py 重现默认例子。</noscript>
+  <section class="panel" aria-label="实验设置">
+    <div class="controls">
+      <fieldset>
+        <legend>末字</legend>
+        <label><input name="ending" type="radio" value="习" checked>习</label>
+        <label><input name="ending" type="radio" value="画">画</label>
+      </fieldset>
+      <fieldset>
+        <legend>因果掩码</legend>
+        <label><input name="causal" type="radio" value="on" checked>开</label>
+        <label><input name="causal" type="radio" value="off">关</label>
+      </fieldset>
+    </div>
+    <h2 id="query-heading">查询位置</h2>
+    <div id="positions" role="group" aria-labelledby="query-heading"></div>
+    <p id="query" class="hint math" aria-live="polite"></p>
+  </section>
+  <section class="panel" aria-labelledby="attention-heading">
+    <h2 id="attention-heading">从匹配分数到注意力权重</h2>
+    <table aria-label="各输入位置的向量和注意力计算">
+      <thead><tr><th scope="col">位置</th><th scope="col">K = V</th><th scope="col">Q·K</th><th scope="col">缩放并掩码</th><th scope="col">权重</th></tr></thead>
+      <tbody id="attention"></tbody>
+    </table>
+    <p class="hint">点积除以 √2 得到缩放分数。开启掩码时，未来位置取 −∞，softmax 将其权重变为 0。</p>
+    <p class="output">按权重汇总 V 得到 h <strong class="math" id="hidden"></strong></p>
+    <p id="sum" class="hint math"></p>
+  </section>
+  <section class="panel" aria-labelledby="readout-heading">
+    <h2 id="readout-heading">当前位置的词表分数</h2>
+    <p class="hint">把 h 与五个候选字的向量分别做点积，得到预测下一个字的五个输出分数。</p>
+    <div id="logits" class="scores"></div>
+    <p id="compare" class="math" aria-live="polite"></p>
+  </section>
+</main>
+<script id="attention-math">
+  "use strict";
+  const embeddings = { 我: [1, 0], 爱: [0, 1], 学: [1, 1], 习: [2, 0], 画: [0, 2] };
+
+  function dot(left, right) {
+    return left.reduce((total, value, axis) => total + value * right[axis], 0);
+  }
+
+  function calculate(sentence, position, causal) {
+    const vectors = Array.from(sentence, char => embeddings[char]);
+    const query = vectors[position];
+    const raw = vectors.map(vector => dot(query, vector));
+    const scores = raw.map((score, column) =>
+      causal && column > position ? -Infinity : score / Math.sqrt(query.length)
+    );
+    const peak = Math.max(...scores);
+    const exponentials = scores.map(score => Math.exp(score - peak));
+    const denominator = exponentials.reduce((a, b) => a + b, 0);
+    const weights = exponentials.map(value => value / denominator);
+    const hidden = query.map((_, axis) =>
+      vectors.reduce((sum, vector, j) => sum + weights[j] * vector[axis], 0)
+    );
+    const logits = Object.values(embeddings).map(vector => dot(hidden, vector));
+    return {query, vectors, raw, scores, weights, hidden, logits};
+  }
+</script>
+<script>
+  "use strict";
+  const get = id => document.getElementById(id);
+  const fixed = value => value === -Infinity ? "−∞" : value.toFixed(4);
+  const vectorText = vector => "(" + vector.join(", ") + ")";
+  let position = 2;
+
+  function element(tag, text) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    return node;
+  }
+
+  function render() {
+    const ending = document.querySelector('input[name="ending"]:checked').value;
+    const causal = document.querySelector('input[name="causal"]:checked').value === "on";
+    const sentence = "我爱学" + ending;
+    const frame = calculate(sentence, position, causal);
+    const alternate = ending === "习" ? "画" : "习";
+    const other = calculate("我爱学" + alternate, position, causal);
+    const maxDelta = Math.max(...frame.logits.map((score, i) => Math.abs(score - other.logits[i])));
+
+    Array.from(get("positions").children).forEach((button, i) => {
+      button.setAttribute("aria-pressed", String(i === position));
+      button.lastElementChild.textContent = sentence[i];
+    });
+    get("query").textContent = "第 " + (position + 1) + " 位「" + sentence[position] +
+      "」的查询向量 Q = " + vectorText(frame.query) + "。当前可以读取 " +
+      frame.scores.filter(Number.isFinite).length + " 个位置。";
+    const rows = frame.vectors.map((vector, i) => {
+      const row = document.createElement("tr");
+      if (frame.scores[i] === -Infinity) row.setAttribute("aria-disabled", "true");
+      const name = element("th", (i + 1) + " · " + sentence[i]);
+      name.scope = "row";
+      const weight = element("td", fixed(frame.weights[i]));
+      const track = element("span", "");
+      track.className = "bar";
+      track.setAttribute("aria-hidden", "true");
+      const bar = document.createElement("i");
+      bar.style.width = (100 * frame.weights[i]) + "%";
+      track.append(bar);
+      weight.append(track);
+      row.append(name, element("td", vectorText(vector)), element("td", frame.raw[i]),
+        element("td", fixed(frame.scores[i])), weight);
+      return row;
+    });
+    get("attention").replaceChildren(...rows);
+    get("hidden").textContent = vectorText(frame.hidden.map(fixed));
+    get("sum").textContent = frame.weights.map((weight, i) =>
+      fixed(weight) + " × " + vectorText(frame.vectors[i])
+    ).join(" + ");
+    get("logits").replaceChildren(...Object.keys(embeddings).map((char, i) => {
+      const cell = document.createElement("span");
+      cell.append(element("small", char), element("strong", fixed(frame.logits[i])));
+      return cell;
+    }));
+    get("compare").textContent = "把末字换成「" + alternate + "」时，此位置五个分数的最大绝对差为 " +
+      fixed(maxDelta) + "。";
+  }
+
+  for (let i = 0; i < 4; i++) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.append(element("small", "第 " + (i + 1) + " 位"), element("strong", ""));
+    button.addEventListener("click", () => { position = i; render(); });
+    get("positions").append(button);
+  }
+  document.querySelectorAll('input[type="radio"]').forEach(radio => radio.addEventListener("change", render));
+  render();
+</script>
+</body>
+</html>

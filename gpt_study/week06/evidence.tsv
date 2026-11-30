@@ -1,0 +1,14 @@
+id	source	quote
+G01	grid_dqn/README.md	默认显示种子 251 的第 3 步。
+G02	grid_dqn/README.md	实线表示实际移动，虚线表示随机抽中的经验。
+G03	grid_dqn/README.md	网格由 3×3 个方格、4×4 个交点组成。起点为左下角 (0,0)，终点为右上角 (3,3)。
+G04	grid_dqn/README.md	每步奖励为 −1，走进终点额外加 10，最后一步净得 +9。
+G05	grid_dqn/README.md	到达终点结束本回合，最多采集 80 步。
+G06	grid_dqn/README.md	输入是两个归一化坐标 (x/3, y/3)。在线网络有 8 个 ReLU 隐藏单元和 4 个线性输出，动作依次是右、上、左、下。
+G07	grid_dqn/README.md	每步以 0.65 的概率随机探索，否则选择估值最高的合法动作。
+G08	grid_dqn/README.md	折扣因子为 0.9，学习率为 0.01，每 4 次更新后复制一次网络参数。
+G09	grid_dqn/README.md	第 3 步从 (1,1) 向上到达 (1,2)，回放抽中经验 #3。
+G10	grid_dqn/README.md	第 4 步机器人随机探索，实际向下走。本轮共 16 步到达 (3,3)，未折扣回报为 −6。
+M01	minesweeper/README.md	项目使用 9×9 棋盘和 10 颗雷。
+M02	minesweeper/README.md	当前模型将每格的 10 种可见状态编码为 810 个输入，经一个 256 单元的隐藏层输出 81 个踩雷分数。
+M03	minesweeper/README.md	第一条 Python 命令运行 100 步教学训练并用刚训练的模型玩一局，同时重新生成损失图和训练回放。
