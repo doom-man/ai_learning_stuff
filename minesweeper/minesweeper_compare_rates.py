@@ -5,14 +5,14 @@ import json
 import numpy as np
 import torch
 
-from minesweeper import RNG, model
+from minesweeper import CHECKPOINT_DIR, RESULTS_DIR, RNG, model
 from minesweeper_experiment import (
     BATCH_SIZE, EVALUATION_GAMES, PLATEAU_INTERVAL, REPLAY_PER_BATCH, SEED,
     SELF_PLAY_INTERVAL, FailedGameDataset, TorchLearner, evaluate, load_checkpoint,
     make_games, play_games, save_checkpoint, save_report,
 )
 from minesweeper_priority_training import (
-    BEST, CHECKPOINT, PRIORITY_PER_BATCH, ROOT, SELF_PLAY_GAMES, PriorityPool,
+    BEST, CHECKPOINT, PRIORITY_PER_BATCH, SELF_PLAY_GAMES, PriorityPool,
     train_priority_steps,
 )
 
@@ -21,11 +21,11 @@ START = 2_070_000
 END = START + 300_000
 RATES = (0.0001, 0.00005)
 HOLDOUT_SEED = 207237
-REPORT = ROOT / "minesweeper_lr_comparison_results.json"
+REPORT = RESULTS_DIR / "minesweeper_lr_comparison_results.json"
 
 
 def path_for(rate, kind):
-    return ROOT / f"minesweeper_comparison_lr{rate:.5f}_{kind}.npz"
+    return CHECKPOINT_DIR / f"minesweeper_comparison_lr{rate:.5f}_{kind}.npz"
 
 
 def restore(path, rate, games):

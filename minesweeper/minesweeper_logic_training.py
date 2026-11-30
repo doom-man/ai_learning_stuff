@@ -1,14 +1,23 @@
 """用可证明的安全格和雷位补充监督，并在独立棋盘上评估选格。"""
 
 import argparse
-from pathlib import Path
 from typing import NamedTuple
 
 import numpy as np
 import torch
 from torch.nn import functional as F
 
-from minesweeper import RNG, count_adjacent_mines, encode_board, expand_zero_regions, make_batch_block, model, sigmoid
+from minesweeper import (
+    CHECKPOINT_DIR,
+    RESULTS_DIR,
+    RNG,
+    count_adjacent_mines,
+    encode_board,
+    expand_zero_regions,
+    make_batch_block,
+    model,
+    sigmoid,
+)
 from minesweeper_experiment import (
     BATCH_SIZE,
     EVALUATION_GAMES,
@@ -32,9 +41,8 @@ UPDATES = (10_000, 25_000, 50_000)
 RULE_EXAMPLES_PER_BATCH = 8
 CASE_POOL_SIZE = 48_000
 HOLDOUT_SIZE = 1_000
-ROOT = Path(__file__).resolve().parent
-SOURCE = ROOT / "minesweeper_finetune_lr0.00025_best.npz"
-HISTORICAL_FAILURE_SOURCE = ROOT / "minesweeper_finetune_lr0.00025_checkpoint.npz"
+SOURCE = CHECKPOINT_DIR / "minesweeper_finetune_lr0.00025_best.npz"
+HISTORICAL_FAILURE_SOURCE = CHECKPOINT_DIR / "minesweeper_finetune_lr0.00025_checkpoint.npz"
 BOARD_INDICES = np.arange(81).reshape(9, 9)
 SYMMETRIES = np.stack([
     np.rot90(board, turn).ravel()
@@ -207,9 +215,9 @@ def train_learner(*, balanced=False, guided=False):
         stem += "_guided"
     elif balanced:
         stem += "_balanced"
-    report_path = ROOT / f"{stem}_results.json"
-    best_path = ROOT / f"{stem}_best.npz"
-    final_path = ROOT / f"{stem}_checkpoint.npz"
+    report_path = RESULTS_DIR / f"{stem}_results.json"
+    best_path = CHECKPOINT_DIR / f"{stem}_best.npz"
+    final_path = CHECKPOINT_DIR / f"{stem}_checkpoint.npz"
 
     def assess(step):
         result = evaluate(evaluation_games, learner.predict, diagnose=True)

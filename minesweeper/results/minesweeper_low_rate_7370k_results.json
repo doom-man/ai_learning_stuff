@@ -1,0 +1,915 @@
+{
+  "source": "minesweeper_low_rate_5570k_best.npz",
+  "start": 4370000,
+  "end": 7370000,
+  "learning_rate": 1.25e-05,
+  "cpu_threads": 12,
+  "evaluation_interval": 100000,
+  "best_requires_both_gains": true,
+  "original_board_seed": 2026,
+  "original_board_spawn_index": 2,
+  "second_board_seed": 207237,
+  "fresh_per_batch": 16,
+  "replay_per_batch": 10,
+  "priority_per_batch": 6,
+  "self_play_interval": 100,
+  "games_per_round": 64,
+  "checkpoints": [
+    {
+      "wins": 774,
+      "games": 1000,
+      "win_rate": 0.774,
+      "mean_safe_revealed": 59.832,
+      "failure_diagnostics": {
+        "safe_move_available": 51,
+        "selected_provable_mine": 17,
+        "failed_games": 226
+      },
+      "second": {
+        "wins": 780,
+        "games": 1000,
+        "win_rate": 0.78,
+        "mean_safe_revealed": 61.561,
+        "failure_diagnostics": {
+          "safe_move_available": 62,
+          "selected_provable_mine": 37,
+          "failed_games": 220
+        }
+      },
+      "combined_wins": 1554,
+      "updates": 4370000,
+      "failed_training_games": 639891,
+      "replay_states": 5030673,
+      "priority_cases": 103260,
+      "both_improved": false
+    },
+    {
+      "wins": 759,
+      "games": 1000,
+      "win_rate": 0.759,
+      "mean_safe_revealed": 59.133,
+      "failure_diagnostics": {
+        "safe_move_available": 53,
+        "selected_provable_mine": 23,
+        "failed_games": 241
+      },
+      "second": {
+        "wins": 787,
+        "games": 1000,
+        "win_rate": 0.787,
+        "mean_safe_revealed": 61.691,
+        "failure_diagnostics": {
+          "safe_move_available": 58,
+          "selected_provable_mine": 30,
+          "failed_games": 213
+        }
+      },
+      "combined_wins": 1546,
+      "updates": 4470000,
+      "failed_training_games": 654844,
+      "replay_states": 5127590,
+      "priority_cases": 106526,
+      "both_improved": false
+    },
+    {
+      "wins": 757,
+      "games": 1000,
+      "win_rate": 0.757,
+      "mean_safe_revealed": 58.537,
+      "failure_diagnostics": {
+        "safe_move_available": 50,
+        "selected_provable_mine": 19,
+        "failed_games": 243
+      },
+      "second": {
+        "wins": 785,
+        "games": 1000,
+        "win_rate": 0.785,
+        "mean_safe_revealed": 62.011,
+        "failure_diagnostics": {
+          "safe_move_available": 71,
+          "selected_provable_mine": 35,
+          "failed_games": 215
+        }
+      },
+      "combined_wins": 1542,
+      "updates": 4570000,
+      "failed_training_games": 670228,
+      "replay_states": 5225426,
+      "priority_cases": 109831,
+      "both_improved": false
+    },
+    {
+      "wins": 754,
+      "games": 1000,
+      "win_rate": 0.754,
+      "mean_safe_revealed": 58.591,
+      "failure_diagnostics": {
+        "safe_move_available": 54,
+        "selected_provable_mine": 23,
+        "failed_games": 246
+      },
+      "second": {
+        "wins": 776,
+        "games": 1000,
+        "win_rate": 0.776,
+        "mean_safe_revealed": 61.471,
+        "failure_diagnostics": {
+          "safe_move_available": 60,
+          "selected_provable_mine": 31,
+          "failed_games": 224
+        }
+      },
+      "combined_wins": 1530,
+      "updates": 4670000,
+      "failed_training_games": 685662,
+      "replay_states": 5322857,
+      "priority_cases": 113114,
+      "both_improved": false
+    },
+    {
+      "wins": 763,
+      "games": 1000,
+      "win_rate": 0.763,
+      "mean_safe_revealed": 59.219,
+      "failure_diagnostics": {
+        "safe_move_available": 54,
+        "selected_provable_mine": 19,
+        "failed_games": 237
+      },
+      "second": {
+        "wins": 782,
+        "games": 1000,
+        "win_rate": 0.782,
+        "mean_safe_revealed": 61.386,
+        "failure_diagnostics": {
+          "safe_move_available": 60,
+          "selected_provable_mine": 27,
+          "failed_games": 218
+        }
+      },
+      "combined_wins": 1545,
+      "updates": 4770000,
+      "failed_training_games": 700997,
+      "replay_states": 5417710,
+      "priority_cases": 116278,
+      "both_improved": false
+    },
+    {
+      "wins": 760,
+      "games": 1000,
+      "win_rate": 0.76,
+      "mean_safe_revealed": 58.75,
+      "failure_diagnostics": {
+        "safe_move_available": 53,
+        "selected_provable_mine": 21,
+        "failed_games": 240
+      },
+      "second": {
+        "wins": 771,
+        "games": 1000,
+        "win_rate": 0.771,
+        "mean_safe_revealed": 60.817,
+        "failure_diagnostics": {
+          "safe_move_available": 66,
+          "selected_provable_mine": 30,
+          "failed_games": 229
+        }
+      },
+      "combined_wins": 1531,
+      "updates": 4870000,
+      "failed_training_games": 716311,
+      "replay_states": 5513374,
+      "priority_cases": 119475,
+      "both_improved": false
+    },
+    {
+      "wins": 754,
+      "games": 1000,
+      "win_rate": 0.754,
+      "mean_safe_revealed": 58.632,
+      "failure_diagnostics": {
+        "safe_move_available": 57,
+        "selected_provable_mine": 19,
+        "failed_games": 246
+      },
+      "second": {
+        "wins": 768,
+        "games": 1000,
+        "win_rate": 0.768,
+        "mean_safe_revealed": 60.463,
+        "failure_diagnostics": {
+          "safe_move_available": 55,
+          "selected_provable_mine": 24,
+          "failed_games": 232
+        }
+      },
+      "combined_wins": 1522,
+      "updates": 4970000,
+      "failed_training_games": 731691,
+      "replay_states": 5609010,
+      "priority_cases": 122608,
+      "both_improved": false
+    },
+    {
+      "wins": 784,
+      "games": 1000,
+      "win_rate": 0.784,
+      "mean_safe_revealed": 60.458,
+      "failure_diagnostics": {
+        "safe_move_available": 47,
+        "selected_provable_mine": 17,
+        "failed_games": 216
+      },
+      "second": {
+        "wins": 789,
+        "games": 1000,
+        "win_rate": 0.789,
+        "mean_safe_revealed": 62.1,
+        "failure_diagnostics": {
+          "safe_move_available": 63,
+          "selected_provable_mine": 33,
+          "failed_games": 211
+        }
+      },
+      "combined_wins": 1573,
+      "updates": 5070000,
+      "failed_training_games": 747029,
+      "replay_states": 5703706,
+      "priority_cases": 125670,
+      "both_improved": true
+    },
+    {
+      "wins": 762,
+      "games": 1000,
+      "win_rate": 0.762,
+      "mean_safe_revealed": 59.665,
+      "failure_diagnostics": {
+        "safe_move_available": 58,
+        "selected_provable_mine": 27,
+        "failed_games": 238
+      },
+      "second": {
+        "wins": 778,
+        "games": 1000,
+        "win_rate": 0.778,
+        "mean_safe_revealed": 61.271,
+        "failure_diagnostics": {
+          "safe_move_available": 58,
+          "selected_provable_mine": 29,
+          "failed_games": 222
+        }
+      },
+      "combined_wins": 1540,
+      "updates": 5170000,
+      "failed_training_games": 762431,
+      "replay_states": 5800545,
+      "priority_cases": 128806,
+      "both_improved": false
+    },
+    {
+      "wins": 771,
+      "games": 1000,
+      "win_rate": 0.771,
+      "mean_safe_revealed": 59.438,
+      "failure_diagnostics": {
+        "safe_move_available": 46,
+        "selected_provable_mine": 20,
+        "failed_games": 229
+      },
+      "second": {
+        "wins": 781,
+        "games": 1000,
+        "win_rate": 0.781,
+        "mean_safe_revealed": 61.087,
+        "failure_diagnostics": {
+          "safe_move_available": 59,
+          "selected_provable_mine": 30,
+          "failed_games": 219
+        }
+      },
+      "combined_wins": 1552,
+      "updates": 5270000,
+      "failed_training_games": 777685,
+      "replay_states": 5895760,
+      "priority_cases": 131876,
+      "both_improved": false
+    },
+    {
+      "wins": 753,
+      "games": 1000,
+      "win_rate": 0.753,
+      "mean_safe_revealed": 58.543,
+      "failure_diagnostics": {
+        "safe_move_available": 58,
+        "selected_provable_mine": 21,
+        "failed_games": 247
+      },
+      "second": {
+        "wins": 769,
+        "games": 1000,
+        "win_rate": 0.769,
+        "mean_safe_revealed": 60.558,
+        "failure_diagnostics": {
+          "safe_move_available": 59,
+          "selected_provable_mine": 31,
+          "failed_games": 231
+        }
+      },
+      "combined_wins": 1522,
+      "updates": 5370000,
+      "failed_training_games": 792871,
+      "replay_states": 5990041,
+      "priority_cases": 134919,
+      "both_improved": false
+    },
+    {
+      "wins": 745,
+      "games": 1000,
+      "win_rate": 0.745,
+      "mean_safe_revealed": 57.586,
+      "failure_diagnostics": {
+        "safe_move_available": 46,
+        "selected_provable_mine": 19,
+        "failed_games": 255
+      },
+      "second": {
+        "wins": 768,
+        "games": 1000,
+        "win_rate": 0.768,
+        "mean_safe_revealed": 60.145,
+        "failure_diagnostics": {
+          "safe_move_available": 55,
+          "selected_provable_mine": 28,
+          "failed_games": 232
+        }
+      },
+      "combined_wins": 1513,
+      "updates": 5470000,
+      "failed_training_games": 808485,
+      "replay_states": 6087052,
+      "priority_cases": 138093,
+      "both_improved": false
+    },
+    {
+      "wins": 766,
+      "games": 1000,
+      "win_rate": 0.766,
+      "mean_safe_revealed": 59.119,
+      "failure_diagnostics": {
+        "safe_move_available": 53,
+        "selected_provable_mine": 19,
+        "failed_games": 234
+      },
+      "second": {
+        "wins": 794,
+        "games": 1000,
+        "win_rate": 0.794,
+        "mean_safe_revealed": 62.037,
+        "failure_diagnostics": {
+          "safe_move_available": 56,
+          "selected_provable_mine": 28,
+          "failed_games": 206
+        }
+      },
+      "combined_wins": 1560,
+      "updates": 5570000,
+      "failed_training_games": 823749,
+      "replay_states": 6183180,
+      "priority_cases": 141263,
+      "both_improved": false
+    },
+    {
+      "wins": 753,
+      "games": 1000,
+      "win_rate": 0.753,
+      "mean_safe_revealed": 58.572,
+      "failure_diagnostics": {
+        "safe_move_available": 51,
+        "selected_provable_mine": 23,
+        "failed_games": 247
+      },
+      "second": {
+        "wins": 783,
+        "games": 1000,
+        "win_rate": 0.783,
+        "mean_safe_revealed": 61.649,
+        "failure_diagnostics": {
+          "safe_move_available": 64,
+          "selected_provable_mine": 27,
+          "failed_games": 217
+        }
+      },
+      "combined_wins": 1536,
+      "updates": 5670000,
+      "failed_training_games": 839144,
+      "replay_states": 6279608,
+      "priority_cases": 144371,
+      "both_improved": false
+    },
+    {
+      "wins": 769,
+      "games": 1000,
+      "win_rate": 0.769,
+      "mean_safe_revealed": 59.178,
+      "failure_diagnostics": {
+        "safe_move_available": 52,
+        "selected_provable_mine": 18,
+        "failed_games": 231
+      },
+      "second": {
+        "wins": 782,
+        "games": 1000,
+        "win_rate": 0.782,
+        "mean_safe_revealed": 60.968,
+        "failure_diagnostics": {
+          "safe_move_available": 53,
+          "selected_provable_mine": 27,
+          "failed_games": 218
+        }
+      },
+      "combined_wins": 1551,
+      "updates": 5770000,
+      "failed_training_games": 854428,
+      "replay_states": 6374937,
+      "priority_cases": 147510,
+      "both_improved": false
+    },
+    {
+      "wins": 768,
+      "games": 1000,
+      "win_rate": 0.768,
+      "mean_safe_revealed": 58.889,
+      "failure_diagnostics": {
+        "safe_move_available": 40,
+        "selected_provable_mine": 11,
+        "failed_games": 232
+      },
+      "second": {
+        "wins": 770,
+        "games": 1000,
+        "win_rate": 0.77,
+        "mean_safe_revealed": 60.276,
+        "failure_diagnostics": {
+          "safe_move_available": 52,
+          "selected_provable_mine": 27,
+          "failed_games": 230
+        }
+      },
+      "combined_wins": 1538,
+      "updates": 5870000,
+      "failed_training_games": 869771,
+      "replay_states": 6470203,
+      "priority_cases": 150629,
+      "both_improved": false
+    },
+    {
+      "wins": 760,
+      "games": 1000,
+      "win_rate": 0.76,
+      "mean_safe_revealed": 58.393,
+      "failure_diagnostics": {
+        "safe_move_available": 47,
+        "selected_provable_mine": 18,
+        "failed_games": 240
+      },
+      "second": {
+        "wins": 786,
+        "games": 1000,
+        "win_rate": 0.786,
+        "mean_safe_revealed": 61.366,
+        "failure_diagnostics": {
+          "safe_move_available": 58,
+          "selected_provable_mine": 26,
+          "failed_games": 214
+        }
+      },
+      "combined_wins": 1546,
+      "updates": 5970000,
+      "failed_training_games": 884665,
+      "replay_states": 6563049,
+      "priority_cases": 153621,
+      "both_improved": false
+    },
+    {
+      "wins": 748,
+      "games": 1000,
+      "win_rate": 0.748,
+      "mean_safe_revealed": 57.97,
+      "failure_diagnostics": {
+        "safe_move_available": 52,
+        "selected_provable_mine": 22,
+        "failed_games": 252
+      },
+      "second": {
+        "wins": 781,
+        "games": 1000,
+        "win_rate": 0.781,
+        "mean_safe_revealed": 60.942,
+        "failure_diagnostics": {
+          "safe_move_available": 54,
+          "selected_provable_mine": 24,
+          "failed_games": 219
+        }
+      },
+      "combined_wins": 1529,
+      "updates": 6070000,
+      "failed_training_games": 899800,
+      "replay_states": 6658238,
+      "priority_cases": 156643,
+      "both_improved": false
+    },
+    {
+      "wins": 754,
+      "games": 1000,
+      "win_rate": 0.754,
+      "mean_safe_revealed": 58.8,
+      "failure_diagnostics": {
+        "safe_move_available": 55,
+        "selected_provable_mine": 21,
+        "failed_games": 246
+      },
+      "second": {
+        "wins": 779,
+        "games": 1000,
+        "win_rate": 0.779,
+        "mean_safe_revealed": 61.378,
+        "failure_diagnostics": {
+          "safe_move_available": 66,
+          "selected_provable_mine": 33,
+          "failed_games": 221
+        }
+      },
+      "combined_wins": 1533,
+      "updates": 6170000,
+      "failed_training_games": 915082,
+      "replay_states": 6751875,
+      "priority_cases": 159716,
+      "both_improved": false
+    },
+    {
+      "wins": 766,
+      "games": 1000,
+      "win_rate": 0.766,
+      "mean_safe_revealed": 59.17,
+      "failure_diagnostics": {
+        "safe_move_available": 48,
+        "selected_provable_mine": 19,
+        "failed_games": 234
+      },
+      "second": {
+        "wins": 788,
+        "games": 1000,
+        "win_rate": 0.788,
+        "mean_safe_revealed": 61.35,
+        "failure_diagnostics": {
+          "safe_move_available": 50,
+          "selected_provable_mine": 26,
+          "failed_games": 212
+        }
+      },
+      "combined_wins": 1554,
+      "updates": 6270000,
+      "failed_training_games": 930172,
+      "replay_states": 6846698,
+      "priority_cases": 162765,
+      "both_improved": false
+    },
+    {
+      "wins": 764,
+      "games": 1000,
+      "win_rate": 0.764,
+      "mean_safe_revealed": 58.748,
+      "failure_diagnostics": {
+        "safe_move_available": 49,
+        "selected_provable_mine": 20,
+        "failed_games": 236
+      },
+      "second": {
+        "wins": 792,
+        "games": 1000,
+        "win_rate": 0.792,
+        "mean_safe_revealed": 61.531,
+        "failure_diagnostics": {
+          "safe_move_available": 48,
+          "selected_provable_mine": 26,
+          "failed_games": 208
+        }
+      },
+      "combined_wins": 1556,
+      "updates": 6370000,
+      "failed_training_games": 945136,
+      "replay_states": 6939771,
+      "priority_cases": 165765,
+      "both_improved": false
+    },
+    {
+      "wins": 761,
+      "games": 1000,
+      "win_rate": 0.761,
+      "mean_safe_revealed": 58.646,
+      "failure_diagnostics": {
+        "safe_move_available": 51,
+        "selected_provable_mine": 21,
+        "failed_games": 239
+      },
+      "second": {
+        "wins": 790,
+        "games": 1000,
+        "win_rate": 0.79,
+        "mean_safe_revealed": 61.73,
+        "failure_diagnostics": {
+          "safe_move_available": 53,
+          "selected_provable_mine": 26,
+          "failed_games": 210
+        }
+      },
+      "combined_wins": 1551,
+      "updates": 6470000,
+      "failed_training_games": 960283,
+      "replay_states": 7033377,
+      "priority_cases": 168756,
+      "both_improved": false
+    },
+    {
+      "wins": 760,
+      "games": 1000,
+      "win_rate": 0.76,
+      "mean_safe_revealed": 58.805,
+      "failure_diagnostics": {
+        "safe_move_available": 51,
+        "selected_provable_mine": 21,
+        "failed_games": 240
+      },
+      "second": {
+        "wins": 779,
+        "games": 1000,
+        "win_rate": 0.779,
+        "mean_safe_revealed": 60.507,
+        "failure_diagnostics": {
+          "safe_move_available": 48,
+          "selected_provable_mine": 21,
+          "failed_games": 221
+        }
+      },
+      "combined_wins": 1539,
+      "updates": 6570000,
+      "failed_training_games": 975309,
+      "replay_states": 7126717,
+      "priority_cases": 171668,
+      "both_improved": false
+    },
+    {
+      "wins": 754,
+      "games": 1000,
+      "win_rate": 0.754,
+      "mean_safe_revealed": 58.44,
+      "failure_diagnostics": {
+        "safe_move_available": 52,
+        "selected_provable_mine": 19,
+        "failed_games": 246
+      },
+      "second": {
+        "wins": 783,
+        "games": 1000,
+        "win_rate": 0.783,
+        "mean_safe_revealed": 61.326,
+        "failure_diagnostics": {
+          "safe_move_available": 60,
+          "selected_provable_mine": 28,
+          "failed_games": 217
+        }
+      },
+      "combined_wins": 1537,
+      "updates": 6670000,
+      "failed_training_games": 990446,
+      "replay_states": 7219426,
+      "priority_cases": 174621,
+      "both_improved": false
+    },
+    {
+      "wins": 756,
+      "games": 1000,
+      "win_rate": 0.756,
+      "mean_safe_revealed": 58.262,
+      "failure_diagnostics": {
+        "safe_move_available": 52,
+        "selected_provable_mine": 19,
+        "failed_games": 244
+      },
+      "second": {
+        "wins": 777,
+        "games": 1000,
+        "win_rate": 0.777,
+        "mean_safe_revealed": 60.88,
+        "failure_diagnostics": {
+          "safe_move_available": 63,
+          "selected_provable_mine": 31,
+          "failed_games": 223
+        }
+      },
+      "combined_wins": 1533,
+      "updates": 6770000,
+      "failed_training_games": 1005698,
+      "replay_states": 7313573,
+      "priority_cases": 177630,
+      "both_improved": false
+    },
+    {
+      "wins": 765,
+      "games": 1000,
+      "win_rate": 0.765,
+      "mean_safe_revealed": 59.158,
+      "failure_diagnostics": {
+        "safe_move_available": 56,
+        "selected_provable_mine": 23,
+        "failed_games": 235
+      },
+      "second": {
+        "wins": 781,
+        "games": 1000,
+        "win_rate": 0.781,
+        "mean_safe_revealed": 61.279,
+        "failure_diagnostics": {
+          "safe_move_available": 58,
+          "selected_provable_mine": 30,
+          "failed_games": 219
+        }
+      },
+      "combined_wins": 1546,
+      "updates": 6870000,
+      "failed_training_games": 1020536,
+      "replay_states": 7405033,
+      "priority_cases": 180506,
+      "both_improved": false
+    },
+    {
+      "wins": 777,
+      "games": 1000,
+      "win_rate": 0.777,
+      "mean_safe_revealed": 59.698,
+      "failure_diagnostics": {
+        "safe_move_available": 48,
+        "selected_provable_mine": 18,
+        "failed_games": 223
+      },
+      "second": {
+        "wins": 762,
+        "games": 1000,
+        "win_rate": 0.762,
+        "mean_safe_revealed": 59.831,
+        "failure_diagnostics": {
+          "safe_move_available": 55,
+          "selected_provable_mine": 28,
+          "failed_games": 238
+        }
+      },
+      "combined_wins": 1539,
+      "updates": 6970000,
+      "failed_training_games": 1035884,
+      "replay_states": 7499161,
+      "priority_cases": 183468,
+      "both_improved": false
+    },
+    {
+      "wins": 762,
+      "games": 1000,
+      "win_rate": 0.762,
+      "mean_safe_revealed": 58.657,
+      "failure_diagnostics": {
+        "safe_move_available": 51,
+        "selected_provable_mine": 23,
+        "failed_games": 238
+      },
+      "second": {
+        "wins": 770,
+        "games": 1000,
+        "win_rate": 0.77,
+        "mean_safe_revealed": 60.274,
+        "failure_diagnostics": {
+          "safe_move_available": 57,
+          "selected_provable_mine": 29,
+          "failed_games": 230
+        }
+      },
+      "combined_wins": 1532,
+      "updates": 7070000,
+      "failed_training_games": 1050917,
+      "replay_states": 7591948,
+      "priority_cases": 186450,
+      "both_improved": false
+    },
+    {
+      "wins": 764,
+      "games": 1000,
+      "win_rate": 0.764,
+      "mean_safe_revealed": 58.614,
+      "failure_diagnostics": {
+        "safe_move_available": 48,
+        "selected_provable_mine": 18,
+        "failed_games": 236
+      },
+      "second": {
+        "wins": 778,
+        "games": 1000,
+        "win_rate": 0.778,
+        "mean_safe_revealed": 60.416,
+        "failure_diagnostics": {
+          "safe_move_available": 52,
+          "selected_provable_mine": 26,
+          "failed_games": 222
+        }
+      },
+      "combined_wins": 1542,
+      "updates": 7170000,
+      "failed_training_games": 1065388,
+      "replay_states": 7681561,
+      "priority_cases": 189351,
+      "both_improved": false
+    },
+    {
+      "wins": 752,
+      "games": 1000,
+      "win_rate": 0.752,
+      "mean_safe_revealed": 58.001,
+      "failure_diagnostics": {
+        "safe_move_available": 53,
+        "selected_provable_mine": 15,
+        "failed_games": 248
+      },
+      "second": {
+        "wins": 789,
+        "games": 1000,
+        "win_rate": 0.789,
+        "mean_safe_revealed": 61.404,
+        "failure_diagnostics": {
+          "safe_move_available": 53,
+          "selected_provable_mine": 22,
+          "failed_games": 211
+        }
+      },
+      "combined_wins": 1541,
+      "updates": 7270000,
+      "failed_training_games": 1080146,
+      "replay_states": 7773093,
+      "priority_cases": 192274,
+      "both_improved": false
+    },
+    {
+      "wins": 767,
+      "games": 1000,
+      "win_rate": 0.767,
+      "mean_safe_revealed": 58.936,
+      "failure_diagnostics": {
+        "safe_move_available": 48,
+        "selected_provable_mine": 20,
+        "failed_games": 233
+      },
+      "second": {
+        "wins": 785,
+        "games": 1000,
+        "win_rate": 0.785,
+        "mean_safe_revealed": 61.162,
+        "failure_diagnostics": {
+          "safe_move_available": 54,
+          "selected_provable_mine": 23,
+          "failed_games": 215
+        }
+      },
+      "combined_wins": 1552,
+      "updates": 7370000,
+      "failed_training_games": 1095009,
+      "replay_states": 7865547,
+      "priority_cases": 195193,
+      "both_improved": false
+    }
+  ],
+  "best": {
+    "wins": 784,
+    "games": 1000,
+    "win_rate": 0.784,
+    "mean_safe_revealed": 60.458,
+    "failure_diagnostics": {
+      "safe_move_available": 47,
+      "selected_provable_mine": 17,
+      "failed_games": 216
+    },
+    "second": {
+      "wins": 789,
+      "games": 1000,
+      "win_rate": 0.789,
+      "mean_safe_revealed": 62.1,
+      "failure_diagnostics": {
+        "safe_move_available": 63,
+        "selected_provable_mine": 33,
+        "failed_games": 211
+      }
+    },
+    "combined_wins": 1573,
+    "updates": 5070000,
+    "failed_training_games": 747029,
+    "replay_states": 5703706,
+    "priority_cases": 125670,
+    "both_improved": true
+  }
+}

@@ -1,13 +1,12 @@
 """持续收录有确定安全格却踩雷的局面，并增加这类样本的训练频率。"""
 
 from itertools import count
-from pathlib import Path
 from time import perf_counter
 
 import numpy as np
 import torch
 
-from minesweeper import RNG, encode_board, make_batch_block, model
+from minesweeper import CHECKPOINT_DIR, RESULTS_DIR, RNG, encode_board, make_batch_block, model
 from minesweeper_experiment import (
     BATCH_SIZE,
     EVALUATION_GAMES,
@@ -31,11 +30,10 @@ from minesweeper_experiment import (
 from minesweeper_logic_training import RuleCases, SYMMETRIES, annotate, rule_loss
 
 
-ROOT = Path(__file__).resolve().parent
-SOURCE = ROOT / "minesweeper_logic_balanced_best.npz"
-REPORT = ROOT / "minesweeper_priority_results.json"
-CHECKPOINT = ROOT / "minesweeper_priority_checkpoint.npz"
-BEST = ROOT / "minesweeper_priority_best.npz"
+SOURCE = CHECKPOINT_DIR / "minesweeper_logic_balanced_best.npz"
+REPORT = RESULTS_DIR / "minesweeper_priority_results.json"
+CHECKPOINT = CHECKPOINT_DIR / "minesweeper_priority_checkpoint.npz"
+BEST = CHECKPOINT_DIR / "minesweeper_priority_best.npz"
 PRIORITY_PER_BATCH = 6
 WARMUP_GAMES = 2_048
 SELF_PLAY_GAMES = 64

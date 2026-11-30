@@ -6,6 +6,10 @@ from pathlib import Path
 import numpy as np
 
 
+PROJECT_DIR = Path(__file__).resolve().parent
+CHECKPOINT_DIR = PROJECT_DIR / "checkpoints"
+RESULTS_DIR = PROJECT_DIR / "results"
+VISUALIZATION_DIR = PROJECT_DIR / "visualizations"
 RNG = np.random.default_rng(42)
 
 
@@ -337,7 +341,7 @@ def play_game(seed=2026):
 
 def save_training_plot(losses):
     """用标准库生成训练损失 SVG：浅色线为每批损失，蓝线为 10 步滑动平均。"""
-    output_path = Path(__file__).with_name("training_loss.svg")
+    output_path = VISUALIZATION_DIR / "training_loss.svg"
     width, height = 960, 560
     left, right, top, bottom = 86, 30, 58, 72
     plot_width = width - left - right
@@ -416,7 +420,7 @@ def save_training_plot(losses):
 
 def save_training_trace(traces):
     """把本次训练的每一步数据嵌进 HTML，打开后可离线查看。"""
-    output_path = Path(__file__).with_name("training_trace.html")
+    output_path = VISUALIZATION_DIR / "training_trace.html"
     template_path = output_path.with_name("training_trace_template.html")
     template = template_path.read_text(encoding="utf-8")
     data = json.dumps(traces, separators=(",", ":"), allow_nan=False)

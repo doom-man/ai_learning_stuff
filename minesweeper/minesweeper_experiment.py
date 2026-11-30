@@ -10,6 +10,8 @@ from time import perf_counter
 import numpy as np
 
 from minesweeper import (
+    CHECKPOINT_DIR,
+    RESULTS_DIR,
     RNG,
     count_adjacent_mines,
     encode_board,
@@ -356,9 +358,9 @@ def run_experiment(
     stem = "minesweeper_finetune" if fine_tune_best else base
     if resume_best is not None:
         stem = f"{resume_best.stem.removesuffix('_best')}_lr{new_learning_rate:g}"
-    output_path = Path(__file__).with_name(f"{stem}_results.json")
-    checkpoint_path = output_path.with_name(f"{stem}_checkpoint.npz")
-    best_path = output_path.with_name(f"{stem}_best.npz")
+    output_path = RESULTS_DIR / f"{stem}_results.json"
+    checkpoint_path = CHECKPOINT_DIR / f"{stem}_checkpoint.npz"
+    best_path = CHECKPOINT_DIR / f"{stem}_best.npz"
     generators = (RNG, self_play_rng, sample_rng)
     report = {
         "seed": SEED,
@@ -393,8 +395,8 @@ def run_experiment(
             adam_status = "沿用 Adam 状态"
             report["starting_checkpoint"] = str(resume_best.resolve())
         else:
-            previous_path = output_path.with_name(f"{base}_checkpoint.npz")
-            previous_best_path = output_path.with_name(f"{base}_best.npz")
+            previous_path = CHECKPOINT_DIR / f"{base}_checkpoint.npz"
+            previous_best_path = CHECKPOINT_DIR / f"{base}_best.npz"
             replay_step, failures, _ = load_checkpoint(previous_path, dataset, generators)
             original_result = load_best_weights(previous_best_path)
             start_step = original_result["updates"]
