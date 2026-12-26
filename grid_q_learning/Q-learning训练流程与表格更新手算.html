@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q-learning 训练流程与表格更新手算</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: #ffffff;
+  --background: #f1f5f4;
+  --text: #1b2d31;
+  --muted: #476368;
+  --link: #16565e;
+  --line: #cddcdd;
+  --soft: #f1f7f6;
+  --header: #e1efee;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #182426;
+    --background: #12191b;
+    --text: #e5efef;
+    --muted: #b6cbcd;
+    --link: #95d8dd;
+    --line: #3b595e;
+    --soft: #203235;
+    --header: #293f42;
+  }
+}
+* { box-sizing: border-box; }
+html { background: var(--background); }
+body { margin: 0; color: var(--text); font: 1rem/1.75 system-ui, sans-serif; }
+main {
+  margin: 0 auto;
+  max-width: 62rem;
+  min-height: 100vh;
+  padding: clamp(1rem, 5vw, 4rem);
+  background: var(--paper);
+  overflow-wrap: break-word;
+}
+h1, h2, h3 { line-height: 1.28; letter-spacing: normal; }
+h1 { font-size: clamp(1.85rem, 4.4vw, 2.7rem); margin: 0 0 1rem; }
+h2 { font-size: 1.55rem; margin: 2rem 0 .75rem; }
+h3 { font-size: 1.18rem; margin: 1.4rem 0 .6rem; }
+:is(h2,h3) { scroll-margin-top: 1.25rem; }
+p { margin: 0 0 .85rem; }
+.subtitle { font-size: 1.12rem; color: var(--muted); }
+nav {
+  border-block: 1px solid var(--line);
+  padding: .65rem 0;
+  margin: 1.3rem 0;
+}
+summary { cursor: pointer; width: fit-content; font-weight: 650; }
+nav ul { padding-left: 1.25rem; margin: .55rem 0 .1rem; }
+a { color: var(--link); text-underline-offset: .16em; }
+.week { margin: 2.25rem 0 .3rem; font-weight: 650; color: var(--link); }
+.week + h2 { margin-top: 0; }
+figure { margin: 1.2rem 0; }
+img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+figcaption, .caption { margin-top: .45rem; color: var(--muted); font-size: .93rem; }
+.math-block, .table-scroll, pre { overflow-x: auto; }
+.math-block { margin: .8rem 0 1rem; padding: .3rem .45rem; }
+math[display="block"] { margin-inline: auto; font-size: 1.1rem; }
+.table-scroll { margin: 1rem 0; }
+table { width: 100%; border-collapse: collapse; }
+td, th { padding: .48rem .65rem; border: 1px solid var(--line); vertical-align: top; }
+th { text-align: left; background: var(--header); }
+td p, th p { margin: 0; }
+td p + p, th p + p { margin-top: .3rem; }
+tbody tr:nth-child(even) { background: var(--soft); }
+tbody tr.highlight { background: var(--header); }
+td.right, th.right { text-align: right; }
+td.center, th.center { text-align: center; }
+.numbered { font-variant-numeric: tabular-nums; }
+.maze table { min-width: 26rem; }
+.maze td { vertical-align: middle; }
+.maze td:nth-child(odd) { background: var(--header); }
+pre {
+  border: 1px solid var(--line); border-radius: .5rem;
+  padding: .9rem 1rem; background: var(--soft); line-height: 1.55;
+}
+code { font: .92em ui-monospace, Menlo, Consolas, monospace; }
+@media print {
+  :root { color-scheme: light; --paper: white; --text: black; }
+  main { padding: 0; min-height: initial; }
+  nav { display: none; }
+  :is(h2,h3) { break-after: avoid; }
+  figure, tr { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Q-learning 训练流程与表格更新手算</h1>
+<p class="subtitle">三格迷宫里的贝尔曼方程</p>
+<p class="caption">2026 年 12 月 26 日已完成学习</p>
+<nav aria-label="文档目录"><details><summary>目录</summary><ul><li><a href="#section-1">我怎样复述一次更新</a></li><li><a href="#section-2">为什么迷宫是 1×3，Q 表却有四项</a></li><li><a href="#section-3">贝尔曼最优方程</a></li><li><a href="#section-4">从一条经验算出目标</a></li><li><a href="#section-5">代码与回放对照</a></li></ul></details></nav>
+<h2 id="section-1">我怎样复述一次更新</h2>
+<p>我先选一个动作，让机器人走一步。环境告诉我这一步的奖励和到达的位置。我去 Q 表里查<strong>下一格目前最高的动作分数</strong>，把它打折后加上奖励，得到训练目标。然后只调整<strong>出发格和实际动作对应的那一项</strong>。</p>
+<p>开始时 Q 表全是 0，机器人得试着走。训练时可以偶尔随机试一个动作，其余时候选当前 Q 值最高的动作。每次到达终点后回到起点，表里已经学到的分数继续保留。</p>
+<h2 id="section-2">为什么迷宫是 1×3，Q 表却有四项</h2>
+<div class="table-scroll maze"><table role="presentation"><tr><td class="center numbered"><p><strong>A<br>起点</strong></p></td><td class="center numbered"><p><strong>向右 →  −1<br>← 向左  −1</strong></p></td><td class="center numbered"><p><strong>B<br>中间格</strong></p></td><td class="center numbered"><p><strong>向右 →  +10</strong></p></td><td class="center numbered"><p><strong>G<br>终点</strong></p></td></tr></table></div>
+<p class="caption">图 1　三格迷宫。A 向左会撞墙，留在 A，奖励 −5。进入 G 的这一整步奖励是 +10，回合随即结束。</p>
+<p>地图的一行有 A、B、G 三格。Q 表按「状态 × 动作」排，<strong>一列对应一个动作</strong>。本例只给 A、B 存分数，G 到达后无需选动作，所以 Q 表是 2×2，初始化为 [[0, 0], [0, 0]]。一行 [0, 0, 0] 则可以表示一个状态有三个可选动作。</p>
+<div class="table-scroll"><table><thead><tr><th scope="col"><p><strong>状态</strong></p></th><th scope="col" class="center numbered"><p><strong>向左</strong></p></th><th scope="col" class="center numbered"><p><strong>向右</strong></p></th></tr></thead><tbody><tr><td><p>A（第 0 行）</p></td><td class="center numbered"><p>0</p></td><td class="center numbered"><p>0</p></td></tr><tr><td><p>B（第 1 行）</p></td><td class="center numbered"><p>0</p></td><td class="center numbered"><p>0</p></td></tr></tbody></table></div>
+<h2 id="section-3">贝尔曼最优方程</h2>
+<p>Q*(s,a) 表示在状态 s 先做动作 a，之后都按最优方式行动时，预期的折扣累计奖励。r 是本步奖励，s′ 是下一状态，a′ 是下一状态的候选动作，γ 是折扣因子。</p>
+<div class="math-block"><math display="block"><mrow><msup><mrow><mi>Q</mi></mrow><mrow><mo>∗</mo></mrow></msup><mo>(</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>)</mo><mo>=</mo><mi>𝔼</mi><mo>[</mo><mi>r</mi><mo>+</mo><mi>γ</mi><msub><mrow><mi>max</mi></mrow><mrow><mi>a′</mi><mo>∈</mo><mi>𝒜</mi><mo>(</mo><mi>s′</mi><mo>)</mo></mrow></msub><msup><mrow><mi>Q</mi></mrow><mrow><mo>∗</mo></mrow></msup><mo>(</mo><mi>s′</mi><mo>,</mo><mi>a′</mi><mo>)</mo><mo>|</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>]</mo></mrow></math></div>
+<p>𝒜(s′) 是下一状态允许的动作集合。𝔼 表示对奖励和下一状态的可能结果按概率取平均。本例的转移确定，同一个状态做同一个动作总得到同样的结果。到达终点时，后续价值取 0。</p>
+<h2 id="section-4">从一条经验算出目标</h2>
+<p>每走一步，记下经验 (s, a, r, s′, d)，其中 d 为终止标记，到达终点时是 1，其余是 0。计算当前预测时，读取表里的 Q(s,a)。计算目标 y 时，用的也是表里目前的估值。</p>
+<div class="math-block"><math display="block"><mrow><mi>y</mi><mo>=</mo><mi>r</mi><mo>+</mo><mi>γ</mi><msub><mrow><mi>max</mi></mrow><mrow><mi>a′</mi><mo>∈</mo><mi>𝒜</mi><mo>(</mo><mi>s′</mi><mo>)</mo></mrow></msub><mi>Q</mi><mo>(</mo><mi>s′</mi><mo>,</mo><mi>a′</mi><mo>)</mo><mspace width="0.64em"></mspace><mo>(</mo><mi>d</mi><mo>=</mo><mn>0</mn><mo>)</mo><mspace width="1.70em"></mspace><mi>y</mi><mo>=</mo><mi>r</mi><mspace width="0.64em"></mspace><mo>(</mo><mi>d</mi><mo>=</mo><mn>1</mn><mo>)</mo></mrow></math></div>
+<p>学习率 α 决定这次朝目标移动多少。用 y 减旧值，就是这一次的时序差分误差。</p>
+<div class="math-block"><math display="block"><mrow><msub><mrow><mi>Q</mi></mrow><mrow><mi>new</mi></mrow></msub><mo>(</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>)</mo><mo>=</mo><msub><mrow><mi>Q</mi></mrow><mrow><mi>old</mi></mrow></msub><mo>(</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>)</mo><mo>+</mo><mi>α</mi><mo>[</mo><mi>y</mi><mo>−</mo><msub><mrow><mi>Q</mi></mrow><mrow><mi>old</mi></mrow></msub><mo>(</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>)</mo><mo>]</mo></mrow></math></div>
+<h3>同一次 A 向右，为什么第二轮的分数更高</h3>
+<p>两轮都经历了 (A, 向右, −1, B, 未结束)。取 γ = 0.9、α = 1，每次直接采用目标值。第一次到 B 时两项估值都是 0，A 向右先记为 −1。接着从 B 进入 G，<strong>B 向右学到 10</strong>。</p>
+<p>第二轮从 A 向右，旧值是 −1。此时在 B 比较向左的 0 和向右的 10，把 10 代入目标。</p>
+<div class="math-block"><math display="block"><mrow><mi>y</mi><mo>=</mo><mo>−</mo><mn>1</mn><mo>+</mo><mn>0.9</mn><mo>×</mo><mi>max</mi><mo>(</mo><mn>0</mn><mo>,</mo><mn>10</mn><mo>)</mo><mo>=</mo><mn>8</mn></mrow></math></div>
+<div class="math-block"><math display="block"><mrow><msub><mrow><mi>Q</mi></mrow><mrow><mi>new</mi></mrow></msub><mo>(</mo><mi>A</mi><mo>,</mo><mo>→</mo><mo>)</mo><mo>=</mo><mo>−</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>×</mo><mo>[</mo><mn>8</mn><mo>−</mo><mo>(</mo><mo>−</mo><mn>1</mn><mo>)</mo><mo>]</mo><mo>=</mo><mn>8</mn></mrow></math></div>
+<div class="table-scroll"><table><thead><tr><th scope="col"><p><strong>轮 / 步</strong></p></th><th scope="col"><p><strong>实际移动</strong></p></th><th scope="col" class="right numbered"><p><strong>奖励</strong></p></th><th scope="col" class="right numbered"><p><strong>下一格最高 Q</strong></p></th><th scope="col" class="right numbered"><p><strong>目标 y</strong></p></th><th scope="col" class="right numbered"><p><strong>所改表项的值</strong></p></th></tr></thead><tbody><tr><td><p>1 / 1</p></td><td><p>A 向左，留在 A</p></td><td class="right numbered"><p>−5</p></td><td class="right numbered"><p>0</p></td><td class="right numbered"><p>−5</p></td><td class="right numbered"><p>0 → −5</p></td></tr><tr><td><p>1 / 2</p></td><td><p>A 向右，到 B</p></td><td class="right numbered"><p>−1</p></td><td class="right numbered"><p>0</p></td><td class="right numbered"><p>−1</p></td><td class="right numbered"><p>0 → −1</p></td></tr><tr><td><p>1 / 3</p></td><td><p>B 向右，到 G</p></td><td class="right numbered"><p>+10</p></td><td class="right numbered"><p>0（终点）</p></td><td class="right numbered"><p>10</p></td><td class="right numbered"><p>0 → 10</p></td></tr><tr class="highlight"><td><p><strong>2 / 1</strong></p></td><td><p><strong>A 向右，到 B</strong></p></td><td class="right numbered"><p><strong>−1</strong></p></td><td class="right numbered"><p><strong>10</strong></p></td><td class="right numbered"><p><strong>8</strong></p></td><td class="right numbered"><p><strong>−1 → 8</strong></p></td></tr><tr><td><p>2 / 2</p></td><td><p>B 向右，到 G</p></td><td class="right numbered"><p>+10</p></td><td class="right numbered"><p>0（终点）</p></td><td class="right numbered"><p>10</p></td><td class="right numbered"><p>10 → 10</p></td></tr></tbody></table></div>
+<p class="caption">表 1　两轮逐步更新。每行只写回出发状态和实际动作对应的表项。</p>
+<p>训练后在 A 贪心选方向，比较向左的 −5 和向右的 8，就会向右。B 向左仍为 0，因为这两轮没有选过它。表里每个分数都只是到目前为止的估值。</p>
+<p>换回对话里的另一组数做检验。<strong>若下一格最高 Q 值是 4</strong>，即时奖励为 −1，目标就是 2.6。旧值为 1 且 α = 0.5 时，新值为 1.8，只走了朝目标的一半。</p>
+<h2 id="section-5">代码与回放对照</h2>
+<p>将下面的代码复制为 maze.py，执行 python3 maze.py。示例用两组固定动作复现表 1，没有随机种子。动作列的顺序始终是向左、向右。</p>
+<pre><code>A, B, G = 0, 1, 2
+LEFT, RIGHT = 0, 1
+gamma, alpha = 0.9, 1.0
+q = [[0.0, 0.0], [0.0, 0.0]]
+
+def step(state, action):
+    if state == A and action == LEFT:
+        return A, -5
+    next_state = state + (1 if action == RIGHT else -1)
+    reward = 10 if next_state == G else -1
+    return next_state, reward
+
+def run_episode(actions):
+    state = A
+    for action in actions:
+        next_state, reward = step(state, action)
+        done = next_state == G
+        future = 0.0 if done else max(q[next_state])
+        target = reward + gamma * future
+        old = q[state][action]
+        q[state][action] = old + alpha * (target - old)
+        print(f&quot;target={target:g}, Q={q}&quot;)
+        if done:
+            break
+        state = next_state
+
+print(&quot;第 1 轮&quot;)
+run_episode([LEFT, RIGHT, RIGHT])
+print(&quot;第 2 轮&quot;)
+run_episode([RIGHT, RIGHT])</code></pre>
+<p>运行到第 2 轮第 1 步时，程序打印 <strong>target=8, Q=[[-5.0, 8.0], [0.0, 10.0]]</strong>。查的是 q[B]，写回的是 q[A][RIGHT]。原先 DQN 笔记中的训练目标也用下一位置的最高估值。本例把结果直接写进表格，DQN 则用预测与目标的差更新在线网络参数。</p>
+<h3>把固定动作换成自动探索</h3>
+<p>每一步以 ε 的概率随机尝试一个动作，以 1 − ε 的概率选当前 Q 值最高的动作。这叫 ε 贪心。选完动作后，仍用这一条经验更新一个表项。目标里的 max 读的是下一状态的最高估值，采样时仍可以探索别的动作。</p>
+</main>
+</body>
+</html>

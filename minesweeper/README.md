@@ -3,6 +3,7 @@
 项目使用 9×9 棋盘和 10 颗雷。当前模型将每格的 10 种可见状态编码为 810 个输入，经一个 256 单元的隐藏层输出 81 个踩雷分数。
 
 - [打开训练回放](visualizations/training_trace.html)可查看每步的正向传播、反向传播、参数更新和棋盘预测。
+- [CNN 学习笔记](CNN学习笔记：卷积、感受野与梯度手算.html)可离线查看卷积、感受野和梯度手算。
 - 本地的 507 万步最佳存档 `checkpoints/minesweeper_low_rate_7370k_best.npz` 在两组固定棋盘上分别赢了 784 和 789 局，合计胜率 78.65%。
 - [最近一次续训评估](results/minesweeper_low_rate_8070k_results.json)记录了从 507 万到 807 万步的 30 次评估，配套的[胜率曲线](visualizations/minesweeper_low_rate_8070k_win_rates.png)显示了两组胜率相对起点的变化。
 
